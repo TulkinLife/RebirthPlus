@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RebirthPlus — Каталог</title>
+<style>
+:root{--bg:#000;--card:#0d0d0f;--border:#1f1f26;--accent:#8b5cf6;--accent2:#a78bfa;--text:#f5f5f7;--muted:#9a9aa6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+#intro{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;transition:.5s}
+#intro.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.intro-hello{font-size:clamp(26px,7vw,44px);font-weight:700;opacity:0;transform:translateY(16px);transition:.6s}
+.intro-name{margin-top:12px;font-size:clamp(34px,10vw,60px);font-weight:800;opacity:0;transform:translateY(16px);transition:.6s}
+.intro-name span,.brand span{color:var(--accent)}
+.intro-sub{margin-top:10px;color:var(--muted);opacity:0;transform:translateY(16px);transition:.6s}
+.show{opacity:1!important;transform:none!important}
+.intro-btn{margin-top:38px;padding:15px 42px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),#6d28d9);border:0;border-radius:14px;opacity:0;transform:translateY(16px);transition:.6s}
+#app{max-width:960px;margin:0 auto;padding:24px 16px 60px;opacity:0;transition:.5s}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:10px}
+.brand{font-size:22px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:16px}
+.card img{width:100%;border-radius:12px;margin-bottom:14px}
+.badge{display:inline-block;font-size:11px;font-weight:700;color:var(--accent2);background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.35);padding:5px 10px;border-radius:999px;margin:0 6px 14px 0}
+.badge.green{color:#4ade80;background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.3)}
+.badge.red{color:#f87171;background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3)}
+h1{margin:0 0 8px;font-size:22px}h2{margin:0 0 8px;font-size:19px}h3{color:var(--accent2)}
+p{margin:0 0 18px;font-size:14px;line-height:1.55;color:var(--muted);white-space:pre-wrap}
+.btn{width:100%;padding:14px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),#6d28d9);border:0;border-radius:12px;margin-top:8px}
+.btn.gray{background:#1a1a20}.btn.red{background:#7f1d1d}
+.small{background:transparent;border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:10px}
+.view{display:none}.view.active{display:block}
+input,textarea,select{width:100%;padding:13px;margin:6px 0 12px;background:#131316;border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:15px}
+label{font-size:13px;color:var(--muted);font-weight:600}
+.key{font-family:monospace;font-size:16px;color:var(--accent2);background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.35);padding:13px;border-radius:10px;text-align:center;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#18181d;border:1px solid var(--accent);padding:12px 22px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:100}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.soon{text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:18px;padding:26px}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+</style></head><body>
+<div id="intro"><div class="intro-hello" id="hello">Приветствуем тебя 👋</div>
+<div class="intro-name" id="nameEl">Rebirth<span>Plus</span></div>
+<div class="intro-sub" id="sub">Каталог скриптов для Roblox</div>
+<button class="intro-btn" id="startBtn">Продолжить</button></div>
+
+<div id="app">
+<section id="catalog" class="view active">
+<div class="topbar"><div class="brand">Rebirth<span>Plus</span></div>
+<button class="small" id="adminBtn">⚙ Админ</button></div>
+<div id="list"><div class="soon">Загрузка...</div></div>
+</section>
+
+<section id="project" class="view">
+<div class="topbar"><div class="brand">Rebirth<span>Plus</span></div></div>
+<button class="small" id="backBtn">← Назад в каталог</button><div style="height:16px"></div>
+<div id="detail"></div>
+</section>
+
+<section id="admin" class="view">
+<div class="topbar"><div class="brand">Админка</div><button class="small" id="adminBack">← Каталог</button></div>
+<div class="card" id="loginBox">
+<h2>Вход</h2>
+<label>Почта</label><input id="email" placeholder="Твоя почта">
+<label>Пароль</label><input id="pass" type="password" placeholder="Твой пароль">
+<button class="btn" id="loginBtn">Войти</button>
+<button class="btn gray" id="regBtn">Зарегистрироваться</button>
+</div>
+<div id="panel" style="display:none">
+<button class="btn" id="addBtn">+ Добавить чит</button>
+<button class="btn gray" id="logoutBtn">Выйти</button>
+<div class="card" id="form" style="display:none;margin-top:16px">
+<h2 id="formTitle">Новый чит</h2>
+<label>Название *</label><input id="f_name" placeholder="Название чита">
+<label>Игра (выбери или напиши свою)</label>
+<input id="f_game" list="games" placeholder="Все игры">
+<datalist id="games"><option>Все игры</option><option>Blox Fruits</option><option>Doors</option><option>Arsenal</option><option>Pet Simulator 99</option><option>Blade Ball</option></datalist>
+<label>Описание</label><textarea id="f_desc" rows="4"></textarea>
+<label>Ключ</label><select id="f_keyType">
+<option value="none">Без ключа</option>
+<option value="free">Ключ есть, показывать на сайте</option>
+<option value="link">Ключ по ссылке</option></select>
+<label>Сам ключ или ссылка на ключ</label><input id="f_key">
+<label>Скрипт (Lua)</label><textarea id="f_script" rows="5" placeholder="loadstring(...)"></textarea>
+<label>Ссылка скачать (если есть)</label><input id="f_link">
+<label>Картинка (ссылка)</label><input id="f_img">
+<label>Статус</label><select id="f_status">
+<option>Работает</option><option>На обновлении</option><option>Не работает</option></select>
+<label>Цена</label><input id="f_price" placeholder="Бесплатно">
+<label>Платформа</label><input id="f_platform" placeholder="Delta / Android">
+<label>Версия</label><input id="f_version" placeholder="1.0">
+<button class="btn" id="saveBtn">Опубликовать</button>
+<button class="btn gray" id="cancelBtn">Отмена</button>
+</div></div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,query,orderBy,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyCCe4B0bsAfQWituDtafY7PVITPZ9nUcvU",authDomain:"rebirthplus14.firebaseapp.com",projectId:"rebirthplus14",storageBucket:"rebirthplus14.firebasestorage.app",messagingSenderId:"152586126877",appId:"1:152586126877:web:6f413b659d9ab3c6c768f4"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let cheats=[],user=null,editId=null;
+setTimeout(()=>hello.classList.add('show'),200);setTimeout(()=>nameEl.classList.add('show'),1000);
+setTimeout(()=>sub.classList.add('show'),1700);setTimeout(()=>startBtn.classList.add('show'),2300);
+startBtn.onclick=()=>{intro.classList.add('hidden');$('app').classList.add('show')};
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');scrollTo(0,0)}
+let t;function toastMsg(m){toast.textContent=m;toast.classList.add('show');clearTimeout(t);t=setTimeout(()=>toast.classList.remove('show'),2500)}
+async function copy(x){try{await navigator.clipboard.writeText(x);toastMsg('Скопировано')}catch(e){toastMsg('Не удалось скопировать')}}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function badges(c){let h=`<span class="badge">${esc((c.game||'Все игры').toUpperCase())}</span>`;
+if(c.price)h+=`<span class="badge green">${esc(c.price.toUpperCase())}</span>`;
+h+=`<span class="badge ${c.status=='Работает'?'green':c.status=='Не работает'?'red':''}">${esc((c.status||'Работает').toUpperCase())}</span>`;
+h+=`<span class="badge">${c.keyType=='none'?'БЕЗ КЛЮЧА':'С КЛЮЧОМ'}</span>`;
+if(c.platform)h+=`<span class="badge">${esc(c.platform.toUpperCase())}</span>`;
+if(c.version)h+=`<span class="badge">V${esc(c.version)}</span>`;return h}
+function render(){
+list.innerHTML=cheats.length?cheats.map((c,i)=>`<div class="card">
+${c.img?`<img src="${esc(c.img)}">`:''}${badges(c)}<h2>${esc(c.name)}</h2>
+<p>${esc(c.desc)}</p><button class="btn" onclick="openCheat(${i})">Подробнее</button>
+${user?`<div class="row"><button class="btn gray" onclick="editCheat(${i})">Изменить</button>
+<button class="btn red" onclick="delCheat(${i})">Удалить</button></div>`:''}</div>`).join('')
+:'<div class="soon">Скоро здесь появятся новые проекты</div>'}
+window.openCheat=i=>{const c=cheats[i];detail.innerHTML=`<div class="card">
+${c.img?`<img src="${esc(c.img)}">`:''}${badges(c)}<h1>${esc(c.name)}</h1><p>${esc(c.desc)}</p>
+${c.script?`<button class="btn" id="cs">Скопировать скрипт</button>`:''}
+${c.link?`<a href="${esc(c.link)}" target="_blank"><button class="btn">Скачать</button></a>`:''}</div>
+${c.keyType=='free'&&c.key?`<div class="card"><h3>Ключ</h3><div class="key">${esc(c.key)}</div>
+<button class="btn" id="ck">Скопировать ключ</button></div>`:''}
+${c.keyType=='link'&&c.key?`<div class="card"><h3>Ключ</h3>
+<a href="${esc(c.key)}" target="_blank"><button class="btn">Получить ключ</button></a></div>`:''}`;
+show('project');
+if($('cs'))$('cs').onclick=()=>copy(c.script);
+if($('ck'))$('ck').onclick=()=>copy(c.key)};
+onSnapshot(query(collection(db,'cheats'),orderBy('createdAt','desc')),
+s=>{cheats=s.docs.map(d=>({id:d.id,...d.data()}));render()},
+e=>{list.innerHTML='<div class="soon">Ошибка загрузки базы</div>'});
+backBtn.onclick=()=>show('catalog');
+adminBtn.onclick=()=>show('admin');adminBack.onclick=()=>show('catalog');
+onAuthStateChanged(auth,u=>{user=u;loginBox.style.display=u?'none':'block';
+panel.style.display=u?'block':'none';render()});
+loginBtn.onclick=async()=>{try{await signInWithEmailAndPassword(auth,email.value.trim(),pass.value);
+toastMsg('Ты вошёл')}catch(e){toastMsg('Неверная почта или пароль')}};
+regBtn.onclick=async()=>{try{await createUserWithEmailAndPassword(auth,email.value.trim(),pass.value);
+toastMsg('Аккаунт создан 🔥')}catch(e){toastMsg(e.code=='auth/email-already-in-use'?'Эта почта уже зарегистрирована, просто войди':e.code=='auth/weak-password'?'Пароль минимум 6 символов':'Ошибка: '+e.message)}};
+logoutBtn.onclick=()=>signOut(auth);
+const F=['name','game','desc','keyType','key','script','link','img','status','price','platform','version'];
+addBtn.onclick=()=>{editId=null;formTitle.textContent='Новый чит';
+F.forEach(f=>$('f_'+f).value=f=='keyType'?'none':f=='status'?'Работает':'');
+form.style.display='block'};
+cancelBtn.onclick=()=>form.style.display='none';
+window.editCheat=i=>{const c=cheats[i];editId=c.id;show('admin');
+formTitle.textContent='Изменить чит';F.forEach(f=>$('f_'+f).value=c[f]||'');
+form.style.display='block'};
+window.delCheat=async i=>{if(confirm('Удалить '+cheats[i].name+'?')){
+await deleteDoc(doc(db,'cheats',cheats[i].id));toastMsg('Удалено')}};
+saveBtn.onclick=async()=>{const data={};F.forEach(f=>data[f]=$('f_'+f).value.trim());
+if(!data.name)return toastMsg('Напиши название');
+try{if(editId)await updateDoc(doc(db,'cheats',editId),data);
+else await addDoc(collection(db,'cheats'),{...data,createdAt:serverTimestamp()});
+form.style.display='none';toastMsg('Опубликовано 🔥');show('catalog')}
+catch(e){toastMsg('Ошибка: '+e.message)}};
+</script></body></html>
